@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, inital-scale=1.0" />
+<title></title>
+<style type="text/css">
+
+</style>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>زاد المسلم - أحمد عيد منصور</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&display=swap');
+        :root { --gold: #d4af37; --primary: #1b3022; --secondary: #2c5e2e; --bg: #f4f1ea; --text: #333; --box: #fff; }
+        body.dark-mode { --bg: #121212; --text: #e0e0e0; --box: #1e1e1e; }
+
+        html, body { overflow-x: hidden; width: 100%; margin: 0; font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--text); transition: 0.5s; scroll-behavior: smooth; }
+
+        #welcome-screen { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; position: fixed; width: 100%; z-index: 9999; text-align: center; transition: background 5s ease-in-out; background: var(--primary); }
+
+        .navbar { background: linear-gradient(var(--primary), var(--secondary)); padding: 15px; color: white; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--gold); position: sticky; top: 0; z-index: 1000; }
+        
+        .sidebar { height: 100%; width: 0; position: fixed; z-index: 4000; top: 0; right: 0; background-color: var(--primary); overflow-x: hidden; transition: 0.5s; padding-top: 60px; box-shadow: -5px 0 15px rgba(0,0,0,0.5); }
+        .sidebar a { padding: 15px 25px; text-decoration: none; font-size: 1.2rem; color: white; display: block; transition: 0.3s; border-bottom: 1px solid rgba(255,255,255,0.1); cursor: pointer; text-align: right; }
+        .sidebar a:hover { background: var(--gold); color: #1b3022; }
+        .sidebar .closebtn { position: absolute; top: 10px; left: 25px; font-size: 36px; color: white; cursor: pointer; }
+
+        .surah-card { background: var(--box); padding: 15px; border-radius: 12px; border: 1px solid var(--gold); text-align: center; cursor: pointer; transition: 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .surah-info { font-size: 0.75rem; color: var(--gold); display: block; margin-top: 5px; }
+
+        .zekr-box { background: var(--box); padding: 20px; border-radius: 12px; margin-bottom: 15px; border-right: 6px solid var(--gold); display: flex; justify-content: space-between; align-items: center; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .zekr-box.done { opacity: 0.5; border-right-color: #27ae60; background: #e8f5e9; }
+        .counter-badge { background: var(--secondary); color: white; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: bold; flex-shrink: 0; }
+
+        .prayer-card { background: var(--box); padding: 15px; border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; border-left: 5px solid var(--gold); }
+
+        #scrollTopBtn { display: none; position: fixed; bottom: 30px; left: 30px; background: #007bff; color: white; border: 2px solid white; width: 60px; height: 60px; border-radius: 50%; cursor: pointer; z-index: 3000; font-size: 25px; }
+        
+        .reading-area { padding: 30px; font-family: 'Amiri', serif; line-height: 2.5; text-align: justify; font-size: 1.2rem; }
+        .aya-num { cursor: pointer; color: var(--gold); font-weight: bold; margin: 0 5px; border: 1px solid var(--gold); padding: 2px 6px; border-radius: 50%; font-size: 0.9rem; }
+
+        /* --- شريط التحكم الجديد في المصحف --- */
+        .quran-controls {
+            background-color: var(--box);
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 1px solid var(--gold);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .control-item {
+            display: flex;
+            align-items: center;
+            background: var(--bg);
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        .control-item label {
+            margin-left: 8px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .quran-controls select, .quran-controls input[type="range"] {
+            border: 1px solid var(--gold);
+            border-radius: 5px;
+            font-family: 'Cairo', sans-serif;
+        }
+        .btn-action {
+            background-color: var(--gold);
+            color: #1b3022;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.9rem;
+        }
+        .btn-action:hover { opacity: 0.8; }
+        .btn-index { background-color: var(--primary); color: white; }
+    </style>
+</head>
+<body>
+
+<div id="mySidebar" class="sidebar">
+    <span class="closebtn" onclick="closeNav()">×</span>
+    <a onclick="showView('home-view')">📖 الفهرس الكامل</a>
+    <a onclick="showView('hisn-view')">🛡️ حصن المسلم</a>
+    <a onclick="showView('prayer-view')">🕌 مواقيت الصلاة</a>
+    <a onclick="showView('masbaha-view')">📿 المسبحة الإلكترونية</a>
+    <a onclick="closeNav()" style="color: #ff7675; margin-top: 30px;">✖ إغلاق القائمة</a>
+</div>
+
+<div id="welcome-screen">
+    <h1 style="font-size: 4rem; font-family: 'Amiri';">زاد المسلم</h1>
+    <p>تصميم وإشراف: أحمد عيد منصور</p>
+    <div id="big-clock" style="font-size: 3rem; color: var(--gold); margin: 20px 0;">٠٠:٠٠:٠٠</div>
+    <div id="arabic-date" style="font-weight: bold;"></div>
+    <button onclick="enterApp()" style="margin-top:20px; padding: 15px 60px; background: var(--gold); border: none; border-radius: 35px; cursor: pointer; font-weight: bold; color: #1b3022;">دخول التطبيق</button>
+</div>
+
+<div id="main-content" style="display:none;">
+    <div class="navbar">
+        <div onclick="openNav()" style="font-size: 30px; cursor: pointer; padding: 0 10px;">☰</div>
+        <div style="font-family:'Amiri'; font-size:1.8rem;">زاد المسلم</div>
+        <div onclick="toggleTheme()" style="font-size: 25px; cursor: pointer;">🌙</div>
+    </div>
+
+    <div id="home-view" class="view-section">
+        <div id="grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(140px,1fr)); gap:15px; padding:20px;"></div>
+    </div>
+
+    <div id="hisn-view" class="view-section" style="display:none; padding:20px;">
+        <h2 style="text-align:center;">🛡️ حصن المسلم</h2>
+        <div style="display:flex; gap:10px; margin-bottom:20px;">
+            <button onclick="renderAzkar('morning')" style="flex:1; padding:15px; background:var(--gold); border:none; border-radius:10px; font-weight:bold; cursor:pointer;">☀️ أذكار الصباح</button>
+            <button onclick="renderAzkar('evening')" style="flex:1; padding:15px; background:var(--primary); color:white; border:none; border-radius:10px; font-weight:bold; cursor:pointer;">🌙 أذكار المساء</button>
+        </div>
+        <div id="azkar-list"></div>
+    </div>
+
+    <div id="masbaha-view" class="view-section" style="display:none; text-align:center; padding:40px 20px;">
+        <h2>📿 المسبحة الإلكترونية</h2>
+        <select id="sebha-text" style="width:100%; padding:15px; margin-bottom:20px; border-radius:10px; font-family:'Cairo';">
+            <option>سبحان الله</option>
+            <option>الحمد لله</option>
+            <option>لا إله إلا الله</option>
+            <option>الله أكبر</option>
+            <option>أستغفر الله واتوب إليه</option>
+            <option>اللهم صلِ وسلم على نبينا محمد</option>
+        </select>
+        <div id="sebha-count" style="font-size:7rem; color:var(--gold);">٠</div>
+        <button onclick="countSebha()" style="width:180px; height:180px; border-radius:50%; background:var(--primary); color:white; border:6px solid var(--gold); font-size:2rem; cursor:pointer;">سبّح</button>
+        <br><button onclick="resetSebha()" style="margin-top:20px; color:red; border:none; background:none; cursor:pointer;">↺ تصفير العداد</button>
+    </div>
+
+    <div id="prayer-view" class="view-section" style="display:none; padding:20px;">
+        <h2 style="text-align:center; color:var(--gold);">🕌 مواقيت الصلاة - القاهرة</h2>
+        <div id="prayer-times-container"></div>
+    </div>
+
+    <div id="reading-view" class="view-section" style="display:none;">
+        <div class="quran-controls">
+            <div class="control-item">
+                <label>حجم الخط:</label>
+                <input type="range" id="font-size-slider" min="1" max="3" step="0.1" value="1.2" oninput="changeFontSize(this.value)">
+            </div>
+            <button class="btn-action" onclick="saveBookmark()">⭐ حفظ العلامة</button>
+            <div class="control-item">
+                <label>القارئ:</label>
+                <select id="reciter-select" onchange="changeReciter(this.value)">
+                    <option value="maher">ماهر المعيقلي</option>
+                    <option value="ajamy">أحمد العجمي</option>
+                    <option value="balilah">بندر بليلة</option>
+                    <option value="yasser">ياسر الدوسري</option>
+                    <option value="sds">عبد الرحمن السديس</option>
+                    <option value="husr">محمود خليل الحصري</option>
+                    <option value="minsh">محمد صديق المنشاوي</option>
+                </select>
+            </div>
+            <button class="btn-action btn-index" onclick="showView('home-view')">📖 العودة للفهرس</button>
+        </div>
+
+        <div style="text-align:center; padding:20px; background:var(--primary); color:white;">
+            <h2 id="s-name-header" style="font-family:'Amiri'; font-size:2.8rem; margin:0;"></h2>
+            <audio id="main-audio" controls style="width:100%; max-width:600px; margin-top:15px;"></audio>
+        </div>
+        <div id="quran-text" class="reading-area"></div>
+    </div>
+</div>
+
+<button onclick="window.scrollTo({top:0, behavior:'smooth'})" id="scrollTopBtn">🚀</button>
+
+<script>
+    let sebhaCounter = 0;
+    let currentS = 1;
+    let currentReciter = 'maher';
+
+    const reciterServers = {
+        maher: 'https://server12.mp3quran.net/maher/',
+        ajamy: 'https://server10.mp3quran.net/ajm/',
+        balilah: 'https://server16.mp3quran.net/bllh/',
+        yasser: 'https://server11.mp3quran.net/yasser/',
+        sds: 'https://server11.mp3quran.net/sds/',
+        husr: 'https://server13.mp3quran.net/husr/',
+        minsh: 'https://server10.mp3quran.net/minsh/'
+    };
+
+    function openNav() { document.getElementById("mySidebar").style.width = "280px"; }
+    function closeNav() { document.getElementById("mySidebar").style.width = "0"; }
+    
+    function showView(id) {
+        document.querySelectorAll('.view-section').forEach(v => v.style.display='none');
+        document.getElementById(id).style.display='block';
+        if(id === 'prayer-view') getPrayerTimes();
+        closeNav();
+        window.scrollTo(0,0);
+    }
+
+    function enterApp() {
+        document.getElementById('welcome-screen').style.display = 'none';
+        document.getElementById('main-content').style.display = 'block';
+        loadSurahs();
+    }
+
+    async function loadSurahs() {
+        const res = await fetch('https://api.alquran.cloud/v1/surah');
+        const data = await res.json();
+        document.getElementById('grid').innerHTML = data.data.map(s => `
+            <div class="surah-card" onclick="openSurah(${s.number}, '${s.name}')">
+                <b>${s.name}</b>
+                <span class="surah-info">${s.numberOfAyahs} آية</span>
+            </div>
+        `).join('');
+    }
+
+    async function openSurah(num, name) {
+        currentS = num; 
+        showView('reading-view');
+        document.getElementById('s-name-header').innerText = "سورة " + name;
+        
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}`);
+        const data = await res.json();
+        let html = (num != 9 && num != 1) ? '<div style="text-align:center; color:var(--gold); font-size:2rem; margin-bottom:20px;">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>' : '';
+        data.data.ayahs.forEach(a => {
+            let txt = a.text;
+            if(a.numberInSurah === 1 && num != 1 && num != 9) txt = txt.replace("بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ", "");
+            html += `<span>${txt} <span class="aya-num" onclick="getTafsir(${num}, ${a.numberInSurah})">${a.numberInSurah}</span></span> `;
+        });
+        document.getElementById('quran-text').innerHTML = html;
+        updateAudioSource();
+    }
+
+    // وظائف التحكم الجديدة
+    function changeFontSize(val) {
+        document.getElementById('quran-text').style.fontSize = val + 'rem';
+    }
+
+    function changeReciter(val) {
+        currentReciter = val;
+        updateAudioSource();
+    }
+
+    function updateAudioSource() {
+        const surahStr = currentS.toString().padStart(3, '0');
+        document.getElementById('main-audio').src = `${reciterServers[currentReciter]}${surahStr}.mp3`;
+    }
+
+    function saveBookmark() {
+        const mark = { num: currentS, name: document.getElementById('s-name-header').innerText };
+        localStorage.setItem('lastRead', JSON.stringify(mark));
+        alert('تم حفظ موضع القراءة بنجاح');
+    }
+
+    // باقي الدوال المساعدة (تفسير، أذكار، صلاة، مسبحة)
+    async function getTafsir(s, a) {
+        const res = await fetch(`https://api.alquran.cloud/v1/ayah/${s}:${a}/ar.jalalayn`);
+        const data = await res.json();
+        alert(`تفسير الآية (${a}):\n${data.data.text}`);
+    }
+
+    const azkarData = {
+        morning: [{t:"أصبحنا وأصبح الملك لله", c:1}, {t:"آية الكرسي", c:1}, {t:"سورة الإخلاص", c:3}, {t:"سورة الفلق", c:3}, {t:"سورة الناس", c:3}],
+        evening: [{t:"أمسينا وأمسى الملك لله", c:1}, {t:"آية الكرسي", c:1}, {t:"سورة الإخلاص", c:3}, {t:"سورة الفلق", c:3}, {t:"سورة الناس", c:3}]
+    };
+
+    function renderAzkar(type) {
+        document.getElementById('azkar-list').innerHTML = azkarData[type].map(z => `
+            <div class="zekr-box" onclick="hZ(this)">
+                <p style="margin:0; font-weight:bold;">${z.t}</p>
+                <div class="counter-badge">${z.c}</div>
+            </div>
+        `).join('');
+    }
+
+    function hZ(el) {
+        const b = el.querySelector('.counter-badge');
+        let v = parseInt(b.innerText);
+        if(v > 1) { b.innerText = v - 1; }
+        else { b.innerText = "✅"; el.classList.add('done'); }
+    }
+
+    async function getPrayerTimes() {
+        const res = await fetch('https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt&method=5');
+        const d = await res.json();
+        const t = d.data.timings;
+        const names = {Fajr:"الفجر", Dhuhr:"الظهر", Asr:"العصر", Maghrib:"المغرب", Isha:"العشاء"};
+        document.getElementById('prayer-times-container').innerHTML = Object.keys(names).map(k => `
+            <div class="prayer-card"><b>${names[k]}</b> <span>${t[k]}</span></div>
+        `).join('');
+    }
+
+    function countSebha() { sebhaCounter++; document.getElementById('sebha-count').innerText = sebhaCounter; if(navigator.vibrate) navigator.vibrate(50); }
+    function resetSebha() { sebhaCounter = 0; document.getElementById('sebha-count').innerText = 0; }
+    function toggleTheme() { document.body.classList.toggle('dark-mode'); }
+
+    setInterval(() => {
+        const n = new Date();
+        document.getElementById('big-clock').innerText = n.toLocaleTimeString('ar-EG');
+        document.getElementById('arabic-date').innerText = n.toLocaleDateString('ar-EG', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+    }, 1000);
+
+    window.onscroll = () => { document.getElementById('scrollTopBtn').style.display = (window.scrollY > 400) ? 'block' : 'none'; };
+</script>
+</body>
+</html>
+
+<script type="text/javascript">
+(function() {
+
+})();
+</script>
+</body>
+</html>
